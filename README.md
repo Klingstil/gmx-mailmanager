@@ -33,7 +33,7 @@ Eine App für den Home-Bildschirm und ein kleiner Cloud-Dienst, der dein GMX-Pos
 ## Sicherheitsregeln
 
 - **Keine KI-Löschung.** Endgültig löschen kannst nur du: Papierkorb → auswählen → das Wort LÖSCHEN eintippen. Die Freigabe gilt einmal, 5 Minuten und nur für genau diese E-Mails. Die Automatik legt auch nichts in den Papierkorb.
-- **Im Zweifel geschützt.** Unklare E-Mails kommen nach „KI-Prüfung“ und werden nie zum Löschen vorgeschlagen.
+- **Im Zweifel geschützt.** Unklare E-Mails kommen nach „KI-Prüfung“ und sind nie zum Löschen vorausgewählt. Erst nach einem Jahr (einstellbar) erscheinen Unklares, alte Bestellungen und Reisen ohne Haken unter „Lange her“. Rechnungen, Verträge, Bank, Arbeit und Persönliches erscheinen dort nicht.
 - **Spam bleibt abrufbar** in „KI-Spamprüfung“. Wichtige E-Mails, die GMX fälschlich als Spam ablegt, werden nach „KI-Prüfung“ geholt.
 - **Keine falschen Erfolgsmeldungen.** Nach jeder Verschiebung sieht der Dienst bei GMX nach. Erst dann steht „von GMX bestätigt“ im Protokoll, sonst „nicht bestätigt“.
 - **Ein Tipp zurück.** Jede E-Mail hat „Zurück in den Posteingang“ und wird danach nicht mehr automatisch bewegt.

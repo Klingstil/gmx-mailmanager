@@ -28,7 +28,7 @@ DEFAULTS = {
     "auto_threshold": 0.65,         # darunter gilt eine Mail als unklar
     "poll_seconds": 300,            # Abrufintervall, falls IMAP-IDLE fehlt
     "sort_scope": "inbox",          # inbox | all
-    "ad_days": 14, "newsletter_days": 30, "notify_days": 60,
+    "ad_days": 14, "newsletter_days": 14, "notify_days": 60, "old_days": 365,
     "ai_provider": "local",         # local | claude
     "ai_scope": "uncertain",        # uncertain | all
     "claude_model": "claude-haiku-5-5",

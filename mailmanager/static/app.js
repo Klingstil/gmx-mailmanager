@@ -183,7 +183,7 @@ async function action() {
 // --- Aufräumen ---
 async function tidy() {
   const o = await api("overview");
-  return [head("Aufräumen", "Du siehst immer zuerst eine Vorschau."), list(link("Sortieren", "sortieren", num(o.sortable), "E-Mails in passende Ordner legen"), link("Löschkandidaten", "loeschen", num(o.candidates), "Werbung, Spam, Doppeltes. Geht in den Papierkorb."), link("Papierkorb", "papierkorb", null, "Zurückholen oder endgültig löschen")),
+  return [head("Aufräumen", "Du siehst immer zuerst eine Vorschau."), list(link("Sortieren", "sortieren", num(o.sortable), "E-Mails in passende Ordner legen"), link("Löschkandidaten", "loeschen", num(o.candidates), "Werbung, Newsletter, Altes. Geht in den Papierkorb."), link("Papierkorb", "papierkorb", null, "Zurückholen oder endgültig löschen")),
     list(link(S.review_folder, "mails?flt=review", num(S.counts.review), "Unklare E-Mails, bitte ansehen"), link("Spam und Betrug", "mails?category=spam", num(S.counts.spam), `Wird in „${S.spam_folder}“ gesammelt und bleibt abrufbar`))];
 }
 function picker(groups, pick, row, unit) {      // groups: [{title, hint, items, val}]
@@ -215,7 +215,7 @@ async function cleanup() {
   const fb = (i, t, c) => btn(t, async () => { await api(`messages/${i.id}/feedback`, c); toast("Gemerkt."); render(); });
   const [el, cnt] = picker(Object.entries(d.kinds).map(([k, t]) => ({title: t, items: d.items.filter(i => i.kind === k), val: 1})).filter(g => g.items.length), pick,
     i => h("div", {class: "t"}, h("a", {href: "#mail?id=" + i.id}, h("b", {class: "one"}, i.from), h("span", {}, subj(i))), h("span", {class: "sub"}, `${day(i.date)}, ${place(i.path)}. ${i.why}`), i.selectable ? (i.kind === "duplicate" ? null : h("div", {class: "row"}, fb(i, "Behalten", {important: true}))) : h("div", {class: "row"}, fb(i, "Ist Spam", {category: "spam"}), fb(i, "Kein Spam", {category: "sonstiges", important: true}))), "ausgewählt");
-  return [head("Löschkandidaten", "Rechnungen, Verträge, Versicherung, Bank, Buchungen, Persönliches und alles Unklare sind geschützt.", "aufraeumen"),
+  return [head("Löschkandidaten", "Rechnungen, Verträge, Abos, Entgelt, Bank, Versicherung und Persönliches werden nicht vorgeschlagen. Sehr alte Bestellungen, Reisen und Unklares stehen ohne Haken in einer eigenen Gruppe.", "aufraeumen"),
     d.items.length ? [el, h("div", {class: "card act"}, h("p", {}, cnt), btn("In den Papierkorb legen", async () => { if (!pick.size) throw new Error("Nichts ausgewählt."); if (await ask("In den Papierkorb legen?", `${mails(pick.size)} werden in den GMX-Papierkorb gelegt, nicht endgültig gelöscht. Zurückholen geht, solange GMX den Papierkorb nicht geleert hat.`, "In den Papierkorb", "bad")) await job("cleanup", {ids: [...pick.keys()], confirm: true}); }, "bad wide"))] : note("Zurzeit gibt es keine Löschkandidaten.")];
 }
 async function trash() {
@@ -288,7 +288,7 @@ async function settings() {
       if (v === "local") await api("settings", {ai_provider: v, external_consent: false});
       else if (await ask("Externe Verarbeitung erlauben?", "E-Mail-Texte werden gekürzt an Anthropic (USA) übertragen und können dort bis zu 30 Tage gespeichert werden. Kontonummern, E-Mail-Adressen, Telefonnummern und Links werden vorher entfernt, Namen und übriger Text nicht. Das kostet Guthaben auf deinem API-Konto. Ab dann gilt das auch für neue E-Mails.", "Ich stimme zu")) await api("settings", {ai_provider: v, external_consent: true}); } finally { render(); } })}, [["local", "nur eigener Server (kostenlos)"], ["claude", "zusätzlich Claude (genauer, kostenpflichtig)"]].map(([v, t]) => h("option", {value: v, selected: s.ai_provider === v}, t)))),
       cl ? [h("label", {class: "f"}, h("span", {}, "Modell"), opt("claude_model", Object.entries(S.claude_models))), h("label", {class: "f"}, h("span", {}, "Liest"), opt("ai_scope", [["uncertain", "nur unklare E-Mails (günstig)"], ["all", "alle E-Mails"]])), h("label", {class: "f"}, h("span", {}, "Anthropic-API-Schlüssel"), key), btn("Schlüssel speichern", async () => { await api("ai/key", {key: key.value}); toast(key.value ? "Verschlüsselt gespeichert." : "Schlüssel entfernt."); render(); }, "wide")] : null),
-    h("h2", {}, "Löschvorschläge"), h("div", {class: "card"}, nf("ad_days", "Werbung ab Alter in Tagen", 0, 3650), nf("newsletter_days", "Ungelesene Newsletter ab Alter in Tagen", 0, 3650), nf("notify_days", "Automatische Nachrichten ab Alter in Tagen", 0, 3650))];
+    h("h2", {}, "Löschvorschläge"), h("div", {class: "card"}, nf("ad_days", "Werbung ab Alter in Tagen", 0, 3650), nf("newsletter_days", "Newsletter ab Alter in Tagen", 0, 3650), nf("notify_days", "Automatische Nachrichten ab Alter in Tagen", 0, 3650), nf("old_days", "Alte Bestellungen, Reisen und Unklares ab Alter in Tagen", 90, 3650))];
 }
 const disc = () => btn("GMX-Verbindung trennen", async () => { if (await ask("Verbindung trennen?", "Die Automatik stoppt sofort und dein GMX-Passwort wird vom Server entfernt. Deine E-Mails bleiben, wo sie sind.", "Trennen", "bad")) { await api("disconnect", {forget: true}); render(); } }, "bad wide");
 async function security() {

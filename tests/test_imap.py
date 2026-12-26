@@ -85,6 +85,17 @@ def test_cleanup_trash_undo_and_protection(env):
     assert subjects(env, "Gelöscht") == [] and len(subjects(env, "INBOX")) == len(build())
 
 
+def test_old_order_goes_to_trash_but_invoice_refused(env):
+    fill(env, [mk("Shop <a@shop.de>", "Ihre Bestellung 4711 wurde versandt", "Bestellnummer 4711, Sendungsnummer 99.", 800),
+               mk("Werk <r@werk.de>", "Ihre Rechnung", "Rechnungsnummer 5, Rechnungsbetrag 30 EUR", 2000)])
+    run(env, "scan", env.scan)
+    c = candidates(env.db)
+    assert [(x["kind"], x["preselect"]) for x in c] == [("old", False)]
+    msg = run(env, "clean", env.cleanup_execute, [r["id"] for r in env.db.q("SELECT id FROM messages")])
+    assert "1 geschützte" in msg
+    assert subjects(env, "Gelöscht") == ["Ihre Bestellung 4711 wurde versandt"] and subjects(env, "INBOX") == ["Ihre Rechnung"]
+
+
 def test_duplicate_only_removed_if_original_exists(env):
     raw = build()[0][1]
     fill(env, [raw, raw])

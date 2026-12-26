@@ -559,7 +559,7 @@ class Service:
                     if not k or box.select(k["folder"]) != k["uidvalidity"] or box.keys([k["uid"]]).get(k["uid"]) != k["key"]:
                         refused += 1
                         continue
-                elif r["protected"]:
+                elif r["protected"] and c["kind"] != "old":
                     refused += 1
                     continue
                 rows.append(r)

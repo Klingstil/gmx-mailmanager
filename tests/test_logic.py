@@ -151,12 +151,38 @@ def test_unclear_is_always_protected(db):
     for i, (s, t) in enumerate([("Zettel", "Lorem ipsum"), ("", ""), ("Info", "Siehe Anlage"), ("???", "Bitte melden")]):
         r = put(db, mk(f"Wer <info{i}@irgendwo.de>", s, t, 900))
         assert r["review"] and r["protected"] and Resolver(db).destination(r) == REVIEW, dict(r)
+    c = candidates(db)      # alt: nur ohne Haken in eigener Gruppe
+    assert all(x["kind"] == "old" and not x["preselect"] for x in c)
+    db.update_settings({"old_days": 1000})
     assert not candidates(db)
 
 
 def test_low_confidence_ad_not_deletable(db):
     r = put(db, mk("Shop <news@x.de>", "Neuheiten", "Hallo", 900))
-    assert r["category"] == "werbung" and r["review"] and not candidates(db)
+    assert r["category"] == "werbung" and r["review"] and not any(c["preselect"] for c in candidates(db))
+
+
+def test_old_mail_offered_but_lasting_never(db):
+    order = put(db, mk("Shop <a@shop.de>", "Ihre Bestellung 4711 wurde versandt", "Bestellnummer 4711, Sendungsnummer 99. Vielen Dank für Ihre Bestellung.", 800), seen=1)
+    assert order["category"] == "bestellung"
+    keep = [put(db, mk("Werk <r@werk.de>", "Ihre Rechnung", "Rechnungsnummer 5, Rechnungsbetrag 30 EUR", 2000)),
+            put(db, mk("Personal <lohn@firma.de>", "Ihre Entgeltabrechnung", "Ihre Entgeltabrechnung für Mai liegt bereit.", 2000)),
+            put(db, mk("Tarif <abo@tarif.de>", "Ihr Vertrag", "Ihre Vertragsnummer 12, Ihr Vertrag wurde verlängert.", 2000)),
+            put(db, mk("Shop <a@shop.de>", "Ihre Bestellung 1 wurde versandt", "Bestellnummer 1, Sendungsnummer 2.", 800), flagged=1),
+            put(db, mk("Shop <a@shop.de>", "Ihre Bestellung 2 wurde versandt", "Bestellnummer 2, Sendungsnummer 3.", 800), "Selbst abgelegt"),
+            put(db, mk("Shop <a@shop.de>", "Ihre Bestellung 3 wurde versandt", "Bestellnummer 3, Sendungsnummer 4.", 100))]
+    c = {x["id"]: x for x in candidates(db)}
+    assert c[order["id"]]["kind"] == "old" and c[order["id"]]["selectable"] and not c[order["id"]]["preselect"]
+    assert not [(k["subject"], c[k["id"]]) for k in keep if k["id"] in c]
+
+
+def test_read_newsletters_offered(db):
+    raws = [raw for e, raw in build() if e == "newsletter"]
+    for raw in raws:
+        put(db, raw, seen=1)
+    db.update_settings({"newsletter_days": 0})
+    got = [c for c in candidates(db) if c["kind"] == "newsletter"]
+    assert got and all(c["preselect"] for c in got)
 
 
 def test_encrypted_password(db, tmp_path):

@@ -21,7 +21,7 @@ CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' d
 
 VALID = {
     "monitor": bool, "auto_sort": bool, "auto_flag": bool, "keep_important_in_inbox": bool, "external_consent": bool,
-    "auto_threshold": (0.5, 0.95), "poll_seconds": (60, 3600), "ad_days": (0, 3650), "newsletter_days": (0, 3650), "notify_days": (0, 3650),
+    "auto_threshold": (0.5, 0.95), "poll_seconds": (60, 3600), "ad_days": (0, 3650), "newsletter_days": (0, 3650), "notify_days": (0, 3650), "old_days": (90, 3650),
     "sort_scope": ("inbox", "all"), "ai_provider": ("local", "claude"), "ai_scope": ("uncertain", "all"),
     "claude_model": tuple(llm.CLAUDE_MODELS),
 }
